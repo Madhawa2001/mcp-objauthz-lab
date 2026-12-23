@@ -24,11 +24,16 @@
   },
   "scripts": {
     "start": "node src/server.js",
+    "start:http": "node src/http-server.js",
     "poc": "node poc/exploit.js",
-    "test": "node --test"
+    "experiment:s11": "node integration/quota-experiment.mjs",
+    "test": "node --test",
+    "test:gateway": "node --test integration/gateway-check.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/node": "2.1.3",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/server": "2.6.0",
     "zod": "4.6.7"
   },
   "repository": {

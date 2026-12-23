@@ -1,0 +1,46 @@
+# Local lab gateway. Keep the backend bound to 127.0.0.1:3010.
+# The expression validates the four lab actor Bearer tokens while retaining the
+# Authorization header for the backend's own role and identity check.
+gateways:
+  default:
+    bindAddress: 127.0.0.1
+    port: 3100
+
+mcp:
+  statefulMode: stateless
+  dnsRebindingProtection: true
+  prefixMode: never
+  policies:
+    apiKey:
+      mode: strict
+      location:
+        expression: 'request.headers["authorization"].split(" ")[1]'
+      keys:
+      - key: alice-token
+      - key: bob-token
+      - key: carol-token
+      - key: dana-token
+    cors:
+      allowOrigins:
+      - http://localhost:15000
+      allowHeaders:
+      - '*'
+      allowMethods:
+      - GET
+      - POST
+      exposeHeaders:
+      - Mcp-Session-Id
+  targets:
+  - name: lab
+    mcp:
+      host: http://127.0.0.1:3010/mcp
+
+# The reset operation is unauthenticated ordinary HTTP, outside MCP tool discovery.
+routes:
+- name: lab-reset
+  matches:
+  - path:
+      exact: /reset
+    method: POST
+  backends:
+  - host: 127.0.0.1:3010

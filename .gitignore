@@ -14,6 +14,7 @@ WRG_*.md
 poc-chain-evidence.json
 poc-chain-evidence.sarif
 .npm-cache/
+agentgateway.local.yaml
 
 # External hunt targets + raw scan output: other people's repositories.
 # NEVER commit to this public repo -- license/attribution, repo bloat, and

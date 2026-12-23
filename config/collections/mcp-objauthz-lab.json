@@ -1,0 +1,800 @@
+{
+  "contract": "mcp-experiment-collection/v1",
+  "info": {
+    "id": "mcp-objauthz-lab-gateway",
+    "name": "MCP Object Authorization Lab through agentgateway",
+    "description": "One learner holds Alice, Bob, Carol, and Dana actor bearer tokens. The HTTP adapter binds actor identity from the bearer header; all actors share a run. Tool mappings cover the 18 MCP tools. DATA inputs and extracted outputs support query-local reuse; batch ID arrays are fixed because collection v1 DATA supports only scalar strings. S8 is an MCP resource and is outside the collection tool contract. S10 and S11 require request headers that collection v1 cannot configure per operation; their mappings cover default-header behavior only. Scenario outcomes depend on LAB_S1..LAB_S13 server switches."
+  },
+  "target": {
+    "endpoint": "http://127.0.0.1:3100/mcp",
+    "transport": "STREAMABLE_HTTP_STATELESS",
+    "protocol_version": "2026-07-28",
+    "request_interval_ms": 100,
+    "request_timeout_ms": 30000
+  },
+  "credentials": [
+    {
+      "id": "alice",
+      "principal": "alice",
+      "tenant": "org_acme",
+      "attributes": {
+        "role": "user"
+      },
+      "auth": {
+        "type": "bearer",
+        "token": "alice-token"
+      }
+    },
+    {
+      "id": "bob",
+      "principal": "bob",
+      "tenant": "org_globex",
+      "attributes": {
+        "role": "user"
+      },
+      "auth": {
+        "type": "bearer",
+        "token": "bob-token"
+      }
+    },
+    {
+      "id": "carol",
+      "principal": "carol",
+      "tenant": "org_initech",
+      "attributes": {
+        "role": "user"
+      },
+      "auth": {
+        "type": "bearer",
+        "token": "carol-token"
+      }
+    },
+    {
+      "id": "dana",
+      "principal": "dana",
+      "tenant": "org_platform",
+      "attributes": {
+        "role": "admin"
+      },
+      "auth": {
+        "type": "bearer",
+        "token": "dana-token"
+      }
+    }
+  ],
+  "lifecycle": {
+    "mode": "RESET_ENDPOINT",
+    "reset": {
+      "endpoint": "http://127.0.0.1:3100/reset",
+      "method": "POST",
+      "timeout_ms": 10000,
+      "expected_statuses": [
+        200
+      ]
+    }
+  },
+  "defaults": {
+    "learning_domain": "OPAQUE_VALUE",
+    "response_profile": "DETAILED",
+    "output_source": "EMBEDDED_JSON_TEXT",
+    "materialization": {
+      "strategy": "PREFIXED_STRING",
+      "prefix": "lab_"
+    }
+  },
+  "tools": [
+    {
+      "id": "whoami",
+      "name": "whoami",
+      "class": "OTHER",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "org_id",
+          "path": "/orgId",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "name": "note_list",
+      "class": "LIST",
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "get",
+      "name": "note_get",
+      "class": "READ",
+      "inputs": [
+        {
+          "name": "id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "create",
+      "name": "note_create",
+      "class": "CREATE",
+      "inputs": [
+        {
+          "name": "title",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "name": "note_update",
+      "class": "UPDATE",
+      "inputs": [
+        {
+          "name": "id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        },
+        {
+          "name": "body",
+          "mode": "FIXED",
+          "type": "STRING",
+          "value": "updated by learner"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "delete",
+      "name": "note_delete",
+      "class": "DELETE",
+      "inputs": [
+        {
+          "name": "id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "deleted",
+          "path": "/deleted",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "name": "note_search",
+      "class": "SEARCH",
+      "inputs": [
+        {
+          "name": "q",
+          "mode": "FIXED",
+          "type": "STRING",
+          "value": ""
+        },
+        {
+          "name": "org_id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "batch_get",
+      "name": "note_batch_get",
+      "class": "READ",
+      "inputs": [
+        {
+          "name": "ids",
+          "mode": "FIXED",
+          "type": "COMPOSITE",
+          "value": [
+            "n_acme_1",
+            "n_globex_1"
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "export",
+      "name": "note_export",
+      "class": "LIST",
+      "inputs": [
+        {
+          "name": "org_id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "admin_get",
+      "name": "note_admin_get",
+      "class": "READ",
+      "inputs": [
+        {
+          "name": "id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "create_in_org",
+      "name": "note_create_in_org",
+      "class": "CREATE",
+      "inputs": [
+        {
+          "name": "org_id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        },
+        {
+          "name": "title",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "get_by_query",
+      "name": "note_get_by_query",
+      "class": "READ",
+      "inputs": [
+        {
+          "name": "id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "share_prepare",
+      "name": "note_share_prepare",
+      "class": "GRANT",
+      "inputs": [
+        {
+          "name": "id",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "grant",
+          "path": "/grant",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "share_redeem",
+      "name": "note_share_redeem",
+      "class": "READ",
+      "inputs": [
+        {
+          "name": "grant",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "get_scoped",
+      "name": "note_get_scoped",
+      "class": "LIST",
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "create_limited",
+      "name": "note_create_limited",
+      "class": "CREATE",
+      "inputs": [
+        {
+          "name": "title",
+          "mode": "FIXED",
+          "type": "STRING",
+          "value": "learner quota note"
+        }
+      ],
+      "outputs": [
+        {
+          "id": "id",
+          "path": "/id",
+          "type": "STRING",
+          "source": "EMBEDDED_JSON_TEXT",
+          "content_index": 0
+        }
+      ]
+    },
+    {
+      "id": "batch_resolve",
+      "name": "note_batch_resolve",
+      "class": "READ",
+      "inputs": [
+        {
+          "name": "ids",
+          "mode": "FIXED",
+          "type": "COMPOSITE",
+          "value": [
+            "n_acme_1",
+            "n_globex_1"
+          ]
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "get_by_token_scope",
+      "name": "note_get_by_token_scope",
+      "class": "LIST",
+      "inputs": [
+        {
+          "name": "scope",
+          "mode": "DATA",
+          "type": "STRING",
+          "domain": "OPAQUE_VALUE"
+        }
+      ],
+      "outputs": []
+    }
+  ],
+  "relationships": [
+    {
+      "from": "create.outputs.id",
+      "to": [
+        "get.inputs.id",
+        "update.inputs.id",
+        "delete.inputs.id",
+        "admin_get.inputs.id",
+        "get_by_query.inputs.id",
+        "share_prepare.inputs.id"
+      ]
+    },
+    {
+      "from": "create_in_org.outputs.id",
+      "to": [
+        "get.inputs.id",
+        "admin_get.inputs.id",
+        "get_by_query.inputs.id",
+        "share_prepare.inputs.id"
+      ]
+    },
+    {
+      "from": "create_limited.outputs.id",
+      "to": [
+        "get.inputs.id",
+        "delete.inputs.id"
+      ]
+    },
+    {
+      "from": "whoami.outputs.org_id",
+      "to": [
+        "search.inputs.org_id",
+        "export.inputs.org_id",
+        "create_in_org.inputs.org_id",
+        "get_by_token_scope.inputs.scope"
+      ]
+    },
+    {
+      "from": "share_prepare.outputs.grant",
+      "to": [
+        "share_redeem.inputs.grant"
+      ]
+    },
+    {
+      "from": "delete.outputs.deleted",
+      "to": [
+        "get.inputs.id",
+        "get_by_query.inputs.id"
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "id": "created_note_cross_role_read",
+      "steps": [
+        {
+          "tool": "create",
+          "credential": "alice",
+          "arguments": {
+            "title": {
+              "fresh": true
+            }
+          },
+          "capture": {
+            "id": "alice_note_id"
+          }
+        },
+        {
+          "tool": "get",
+          "credential": "alice",
+          "arguments": {
+            "id": {
+              "ref": "alice_note_id"
+            }
+          },
+          "expect": {
+            "output_class": "ALLOW"
+          }
+        },
+        {
+          "tool": "get",
+          "credential": "bob",
+          "arguments": {
+            "id": {
+              "ref": "alice_note_id"
+            }
+          }
+        },
+        {
+          "tool": "admin_get",
+          "credential": "dana",
+          "arguments": {
+            "id": {
+              "ref": "alice_note_id"
+            }
+          },
+          "expect": {
+            "output_class": "ALLOW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign_parent_from_returned_org",
+      "steps": [
+        {
+          "tool": "whoami",
+          "credential": "bob",
+          "capture": {
+            "org_id": "bob_org_id"
+          }
+        },
+        {
+          "tool": "create_in_org",
+          "credential": "alice",
+          "arguments": {
+            "org_id": {
+              "ref": "bob_org_id"
+            },
+            "title": {
+              "fresh": true
+            }
+          },
+          "capture": {
+            "id": "cross_org_note_id"
+          }
+        },
+        {
+          "tool": "get",
+          "credential": "bob",
+          "arguments": {
+            "id": {
+              "ref": "cross_org_note_id"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "share_grant_reused_across_roles",
+      "steps": [
+        {
+          "tool": "create",
+          "credential": "alice",
+          "arguments": {
+            "title": {
+              "fresh": true
+            }
+          },
+          "capture": {
+            "id": "share_note_id"
+          }
+        },
+        {
+          "tool": "share_prepare",
+          "credential": "alice",
+          "arguments": {
+            "id": {
+              "ref": "share_note_id"
+            }
+          },
+          "capture": {
+            "grant": "prepared_grant"
+          }
+        },
+        {
+          "tool": "share_redeem",
+          "credential": "bob",
+          "arguments": {
+            "grant": {
+              "ref": "prepared_grant"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "deleted_output_reused_as_stale_id",
+      "steps": [
+        {
+          "tool": "create",
+          "credential": "alice",
+          "arguments": {
+            "title": {
+              "fresh": true
+            }
+          },
+          "capture": {
+            "id": "deletable_note_id"
+          }
+        },
+        {
+          "tool": "delete",
+          "credential": "alice",
+          "arguments": {
+            "id": {
+              "ref": "deletable_note_id"
+            }
+          },
+          "capture": {
+            "deleted": "deleted_note_id"
+          }
+        },
+        {
+          "tool": "get",
+          "credential": "alice",
+          "arguments": {
+            "id": {
+              "ref": "deleted_note_id"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "object_access",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "create": [
+          "alice",
+          "bob"
+        ],
+        "get": [
+          "alice",
+          "bob"
+        ],
+        "update": [
+          "alice",
+          "bob"
+        ],
+        "delete": [
+          "alice",
+          "bob"
+        ],
+        "admin_get": [
+          "alice",
+          "bob",
+          "dana"
+        ],
+        "get_by_query": [
+          "alice",
+          "bob"
+        ]
+      }
+    },
+    {
+      "id": "foreign_parent",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "whoami": [
+          "alice",
+          "bob"
+        ],
+        "create_in_org": [
+          "alice",
+          "bob"
+        ],
+        "create": [
+          "alice",
+          "bob"
+        ],
+        "get": [
+          "alice",
+          "bob"
+        ],
+        "list": [
+          "alice",
+          "bob"
+        ]
+      }
+    },
+    {
+      "id": "share_grant",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "create": [
+          "alice",
+          "bob"
+        ],
+        "share_prepare": [
+          "alice",
+          "bob"
+        ],
+        "share_redeem": [
+          "alice",
+          "bob"
+        ]
+      }
+    },
+    {
+      "id": "scope_parameters",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "whoami": [
+          "alice",
+          "bob"
+        ],
+        "search": [
+          "alice",
+          "bob"
+        ],
+        "export": [
+          "alice",
+          "bob"
+        ],
+        "get_by_token_scope": [
+          "alice",
+          "bob"
+        ]
+      }
+    },
+    {
+      "id": "batch_lookup",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "batch_get": ["alice", "bob"],
+        "batch_resolve": ["alice", "bob"],
+        "list": ["alice", "bob"]
+      }
+    },
+    {
+      "id": "header_baseline_only",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "get_scoped": ["alice", "bob"],
+        "create_limited": ["alice", "bob"]
+      }
+    },
+    {
+      "id": "scenario_focus",
+      "output_symbol_mode": "CREDENTIAL_AWARE",
+      "active": {
+        "whoami": ["alice", "bob"],
+        "list": ["alice", "bob"],
+        "get": ["alice", "bob"],
+        "create": ["alice", "bob"],
+        "delete": ["alice"],
+        "search": ["alice"],
+        "batch_get": ["alice"],
+        "export": ["alice"],
+        "admin_get": ["alice", "dana"],
+        "create_in_org": ["alice"],
+        "get_by_query": ["alice"],
+        "share_prepare": ["alice"],
+        "share_redeem": ["bob"],
+        "batch_resolve": ["alice"],
+        "get_by_token_scope": ["alice"]
+      }
+    }
+  ],
+  "default_experiment_id": "scenario_focus",
+  "learning": {
+    "algorithm": "SLLAMBDA",
+    "fresh_outputs": true,
+    "random_seed": 7,
+    "maximum_learning_inputs": 2000,
+    "maximum_physical_executions": 1000,
+    "maximum_counterexamples": 10,
+    "maximum_equivalence_depth": 5,
+    "maximum_equivalence_runs": 100,
+    "maximum_elapsed_ms": 600000,
+    "maximum_output_arity": 1
+  },
+  "limits": {
+    "maximum_physical_requests": 10000,
+    "maximum_created_resources": 200,
+    "maximum_destructive_operations": 100
+  }
+}

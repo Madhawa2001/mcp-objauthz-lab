@@ -83,6 +83,26 @@ npm run poc # 38-row two-way gate: the tools/resources wired end-to-end over MCP
 npm run poc -- --json-output poc-chain-evidence.json --sarif-output poc-chain-evidence.sarif
 ```
 
+### HTTP through agentgateway
+
+The HTTP entry supports the 2026-07-28 sessionless MCP revision and stateless
+requests from older Streamable HTTP clients. Start it with `npm run start:http`,
+then copy `agentgateway.example.yaml` to `agentgateway.local.yaml` and run
+`agentgateway -f agentgateway.local.yaml` in another terminal. The gateway
+serves MCP at `http://127.0.0.1:3100/mcp`. Give the learner the four synthetic
+bearer tokens: `alice-token`, `bob-token`, `carol-token`, and `dana-token`.
+The bearer token selects the actor and role for each MCP request; Dana is the
+admin. HTTP tool calls do not need a `token` argument. All four actors share
+the same seeded run, while the stdio entry retains its original per-call
+`token` argument.
+
+Set `X-Lab-Run-Id` on MCP calls to choose an isolated seeded run. The separate
+HTTP API `POST http://127.0.0.1:3100/reset` requires no token and resets **all**
+runs to their six original notes. It also clears created notes,
+edits, deletions, note ID counters, and quotas. See
+[HTTP learner configuration](docs/configuration.md#learner-runs-over-http)
+for setup and `npm run test:gateway` for the gateway integration test.
+
 Expected `npm run poc` output (38/38 rows, all scenarios + the hardened build):
 
 ```

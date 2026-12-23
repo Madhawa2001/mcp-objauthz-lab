@@ -1,5 +1,59 @@
 # Environment variables
 
+## Learner runs over HTTP
+
+`npm run start:http` binds to `127.0.0.1:3010` by default. The local
+[`agentgateway.example.yaml`](../agentgateway.example.yaml) listens on port 3100 and forwards
+`/mcp` and `/reset` to it. Copy it to `agentgateway.local.yaml` and run
+`agentgateway -f agentgateway.local.yaml` after starting the HTTP server.
+Agentgateway may write a session key into the local copy, which is ignored by
+Git. The example configuration uses synthetic demo bearer keys;
+give the single learner all four. The gateway and backend validate the same
+bearer token on `/mcp`. The `/reset` API is open. These lab keys are synthetic,
+not OAuth/JWT tokens.
+
+Each MCP HTTP request uses one of these bearer tokens to select its actor:
+
+| Bearer token | Actor | Role |
+|---|---|---|
+| `alice-token` | Alice, Acme | user |
+| `bob-token` | Bob, Globex | user |
+| `carol-token` | Carol, Initech | user |
+| `dana-token` | Dana, Platform Ops | admin |
+
+For example, send `Authorization: Bearer dana-token` to call as the admin.
+HTTP tool calls do not need a `token` argument: the server supplies the actor
+from the bearer header and ignores a supplied `token` argument. The HTTP note
+resource uses `note://{orgId}/{noteId}`. The stdio server retains its original
+per-call `token` argument and `note://{token}/{orgId}/{noteId}` URI.
+
+An optional `X-Lab-Run-Id` selects a run (default: `default`; letters, digits,
+`_`, `-`, up to 64 characters). All four actor tokens share the same seeded
+store for that run ID, so the learner can switch roles during one experiment.
+
+Reset **all runs** without restarting either process. This is a
+separate ordinary HTTP API, not an MCP tool, and does not require a bearer token:
+
+```bash
+curl -X POST http://127.0.0.1:3100/reset
+```
+
+```powershell
+Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:3100/reset'
+```
+
+The response is JSON such as `{"resetRuns":2,"seedNotesPerRun":6}`. Reset
+discards all current in-memory stores. Each run gets its original six
+notes on its next MCP request, with note IDs and quotas reset. The stores are
+in memory: restarting the HTTP process also resets all runs. The backend allows
+the local agentgateway playground origin (`http://localhost:15000`) by default.
+Set `ALLOWED_ORIGINS` to a comma-separated list when using another browser
+origin; include the playground origin in that list if you still use it. Use
+`npm run test:gateway` to verify all scenarios and
+reset through a locally installed agentgateway binary.
+
+## Scenario switches
+
 Each scenario is controlled by an independent env var (all default to `"vuln"`):
 
 | Var | Controls | Vuln behaviour | Fixed behaviour |
